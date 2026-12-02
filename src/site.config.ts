@@ -155,8 +155,8 @@ export const siteConfig = {
   /* ------------------------------------------------------------------ */
   /* SEO / OG                                                            */
   /* ------------------------------------------------------------------ */
-  /** Set this after the first deploy so absolute URLs resolve, e.g. "https://ntzdev.vercel.app". */
-  url: "https://ntzdev.vercel.app",
+  /** Set this after the first deploy so absolute URLs resolve. */
+  url: "https://ntzdev-portfolio.vercel.app",
   description:
     "NtzDev — desenvolvedor. Backend, automação e ferramentas. Projetos, stack e contato.",
   keywords: ["NtzDev", "developer", "portfolio", "backend", "full-stack", "081XDEV"],
