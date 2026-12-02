@@ -6,12 +6,9 @@ import path from "node:path";
 /**
  * opengraph-image
  *
- * Generates the 1200x630 social preview at the edge from the same config the
- * site uses. This is what shows up when the link is pasted into WhatsApp,
- * Discord, Twitter, Slack, LinkedIn.
- *
- * Route segment config: must stay on the Node runtime because it reads the
- * banner and icon off disk to embed them.
+ * 1200x630 social preview, generated at build/request from the same config the
+ * page uses. This is the card that appears when the link is pasted into
+ * WhatsApp, Discord, Twitter, Slack.
  */
 export const runtime = "nodejs";
 export const alt = `${siteConfig.name} — ${siteConfig.role}`;
@@ -27,15 +24,14 @@ async function loadAsset(publicPath: string): Promise<string | null> {
     const mime = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : `image/${ext}`;
     return `data:${mime};base64,${buf.toString("base64")}`;
   } catch {
-    // Missing asset is fine — the card renders without it.
-    return null;
+    return null; // Missing asset is fine — card renders without it.
   }
 }
 
 export default async function OpengraphImage() {
-  const [banner, icon] = await Promise.all([
+  const [banner, avatar] = await Promise.all([
     loadAsset(siteConfig.assets.background),
-    loadAsset(siteConfig.assets.icon),
+    loadAsset(siteConfig.assets.avatar),
   ]);
 
   return new ImageResponse(
@@ -46,13 +42,14 @@ export default async function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "flex-end",
+          alignItems: "center",
+          justifyContent: "center",
           position: "relative",
-          backgroundColor: "#05060a",
+          backgroundColor: "#050609",
           padding: 72,
         }}
       >
-        {/* Banner layer, heavily scrimmed so text always reads. */}
+        {/* Banner, darkened hard to match the site */}
         {banner && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -66,30 +63,17 @@ export default async function OpengraphImage() {
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              opacity: 0.38,
+              opacity: 0.22,
             }}
           />
         )}
 
-        {/* Scrim */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             background:
-              "linear-gradient(180deg, rgba(5,6,10,0.55) 0%, rgba(5,6,10,0.82) 60%, rgba(5,6,10,0.96) 100%)",
-          }}
-        />
-
-        {/* Accent bar down the left edge */}
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: 6,
-            background: "linear-gradient(180deg, #22d3ee, #a855f7)",
+              "linear-gradient(180deg, rgba(5,6,9,0.86) 0%, rgba(5,6,9,0.92) 50%, rgba(5,6,9,0.97) 100%)",
           }}
         />
 
@@ -98,41 +82,32 @@ export default async function OpengraphImage() {
             position: "relative",
             display: "flex",
             flexDirection: "column",
-            gap: 20,
+            alignItems: "center",
+            gap: 22,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-            {icon && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={icon}
-                alt=""
-                width={72}
-                height={72}
-                style={{ borderRadius: 16, objectFit: "cover" }}
-              />
-            )}
-            <div
+          {avatar && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatar}
+              alt=""
+              width={140}
+              height={140}
               style={{
-                display: "flex",
-                fontSize: 30,
-                color: "#22d3ee",
-                letterSpacing: 1,
-                fontFamily: "monospace",
+                borderRadius: "50%",
+                objectFit: "cover",
+                border: "3px solid rgba(34,211,238,0.85)",
               }}
-            >
-              {siteConfig.role}
-            </div>
-          </div>
+            />
+          )}
 
           <div
             style={{
               display: "flex",
-              fontSize: 92,
+              fontSize: 78,
               fontWeight: 700,
               color: "#f1f5f9",
               letterSpacing: -2,
-              lineHeight: 1.05,
             }}
           >
             {siteConfig.name}
@@ -142,12 +117,26 @@ export default async function OpengraphImage() {
             style={{
               display: "flex",
               fontSize: 30,
-              color: "#94a3b8",
-              maxWidth: 900,
-              lineHeight: 1.4,
+              color: "#22d3ee",
+              letterSpacing: 3,
+              textTransform: "uppercase",
+              fontFamily: "monospace",
             }}
           >
-            {siteConfig.headline}
+            {siteConfig.role}
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              fontSize: 26,
+              color: "#94a3b8",
+              maxWidth: 820,
+              textAlign: "center",
+              lineHeight: 1.45,
+            }}
+          >
+            {siteConfig.bio}
           </div>
         </div>
       </div>

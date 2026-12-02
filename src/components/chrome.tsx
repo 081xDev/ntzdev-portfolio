@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { siteConfig } from "@/site.config";
 
 /**
- * ConsoleSignature — prints a styled block in devtools.
- * The one place a dev portfolio is allowed to talk to the person reading source.
+ * ConsoleSignature — a styled line in devtools. The one place a personal page
+ * is allowed to talk to whoever is reading source.
  */
 export function ConsoleSignature() {
   useEffect(() => {
-    const name = "NtzDev";
-    const title = "font-size:22px;font-weight:700;color:#22d3ee;letter-spacing:1px";
+    const title = "font-size:20px;font-weight:700;color:#22d3ee;letter-spacing:1px";
     const body =
       "font-size:12px;color:#94a3b8;font-family:ui-monospace,Menlo,monospace;line-height:1.7";
 
     console.log(
-      `%c${name}\n%cOlha o devtools, hein. Se você chegou até aqui, a gente provavelmente vai se entender.\n→ github.com/081XDEV`,
+      `%c${siteConfig.name}\n%cAbriu o devtools. Boa.\n→ github.com/${siteConfig.githubUser}`,
       title,
       body,
     );
@@ -24,9 +24,9 @@ export function ConsoleSignature() {
 }
 
 /**
- * LocalClock — shows the operator's local time, ticking once a minute.
- * Rendered client-side only to avoid a hydration mismatch between the
- * server's clock and the visitor's timezone.
+ * LocalClock — visitor's local time, ticking every 30s.
+ * Client-only render: the server's clock is in a different timezone, so
+ * rendering it during SSR would mismatch on hydration.
  */
 export function LocalClock({ label = "local" }: { label?: string }) {
   const [time, setTime] = useState<string | null>(null);
