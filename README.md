@@ -207,3 +207,5 @@ ntzdev-portfolio/
   foco visível; `aria-label` nos controles; contraste checado sobre a foto.
 - **Segurança.** `next@15.5.29` — versão com a correção do CVE-2025-66478. Não
   volta para a 15.1.x.
+
+obs:apenas base se quiser modificar para seu Portifólio 
