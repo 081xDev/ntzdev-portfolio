@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Vercel serves the OG image from an edge route; keep it crawlable.
+Allow: /opengraph-image

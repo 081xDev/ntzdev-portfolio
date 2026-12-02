@@ -1,0 +1,445 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   DESIGN TOKENS
+   Everything visual is driven from here. Change --accent and the whole
+   site re-tunes: glows, borders, gradient, cursor, selection.
+   ===================================================================== */
+@theme {
+  --color-ink-950: #05060a;
+  --color-ink-900: #090b12;
+  --color-ink-800: #0e1119;
+  --color-ink-700: #161a25;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-card: 1rem;
+}
+
+:root {
+  /* Accent: electric cyan. Swap hue here for a full re-skin. */
+  --accent: 190 100% 55%;
+  --accent-2: 265 90% 65%;
+
+  --bg: 232 40% 3%;
+  --fg: 210 25% 96%;
+  --muted: 215 15% 62%;
+
+  --ring: hsl(var(--accent) / 0.55);
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+* {
+  border-color: hsl(var(--fg) / 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: hsl(var(--bg));
+  color: hsl(var(--fg));
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: hsl(var(--accent) / 0.3);
+  color: hsl(var(--fg));
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Scrollbar — thin, matches the theme, doesn't shout. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--bg));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--fg) / 0.12);
+  border-radius: 999px;
+  border: 2px solid hsl(var(--bg));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--accent) / 0.5);
+}
+
+/* =====================================================================
+   UTILITIES
+   ===================================================================== */
+@utility glass {
+  background: hsl(var(--fg) / 0.035);
+  border: 1px solid hsl(var(--fg) / 0.09);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+@utility text-gradient {
+  background: linear-gradient(
+    100deg,
+    hsl(var(--fg)) 0%,
+    hsl(var(--accent)) 45%,
+    hsl(var(--accent-2)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility accent-glow {
+  box-shadow:
+    0 0 0 1px hsl(var(--accent) / 0.25),
+    0 0 24px -6px hsl(var(--accent) / 0.45);
+}
+
+/* Hairline that fades out at both ends — used as section dividers. */
+@utility hairline {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--fg) / 0.14) 20%,
+    hsl(var(--fg) / 0.14) 80%,
+    transparent
+  );
+}
+
+/* =====================================================================
+   ANIMATED BACKDROP
+   Four slow-drifting radial blobs plus a scanline sweep. Pure CSS, no
+   JS, no layout cost. Paused under prefers-reduced-motion.
+   ===================================================================== */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 0%, hsl(var(--accent) / 0.07), transparent 60%),
+    hsl(var(--bg));
+}
+
+.aurora span {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.aurora span:nth-child(1) {
+  width: 46vw;
+  height: 46vw;
+  top: -12vw;
+  left: -8vw;
+  background: hsl(var(--accent) / 0.55);
+  animation: drift-a 26s ease-in-out infinite;
+}
+.aurora span:nth-child(2) {
+  width: 38vw;
+  height: 38vw;
+  top: 18vh;
+  right: -10vw;
+  background: hsl(var(--accent-2) / 0.5);
+  animation: drift-b 32s ease-in-out infinite;
+}
+.aurora span:nth-child(3) {
+  width: 34vw;
+  height: 34vw;
+  bottom: -12vw;
+  left: 22vw;
+  background: hsl(200 100% 60% / 0.4);
+  animation: drift-c 29s ease-in-out infinite;
+}
+.aurora span:nth-child(4) {
+  width: 26vw;
+  height: 26vw;
+  top: 40vh;
+  left: 8vw;
+  background: hsl(var(--accent-2) / 0.32);
+  animation: drift-a 38s ease-in-out infinite reverse;
+}
+
+/* Slow horizontal sweep — reads as a scan line over the whole page. */
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    hsl(var(--accent) / 0.045) 50%,
+    transparent 100%
+  );
+  background-size: 100% 40vh;
+  background-repeat: no-repeat;
+  animation: sweep 11s linear infinite;
+}
+
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6vw, 5vh, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-4vw, 8vh, 0) scale(0.95);
+  }
+}
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-7vw, 10vh, 0) scale(1.12);
+  }
+}
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(9vw, -6vh, 0) scale(1.05);
+  }
+  75% {
+    transform: translate3d(3vw, -10vh, 0) scale(0.92);
+  }
+}
+@keyframes sweep {
+  0% {
+    background-position: 0 -40vh;
+  }
+  100% {
+    background-position: 0 140vh;
+  }
+}
+
+/* Fine grain over everything — kills gradient banding, adds texture. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Vignette so edges fall off and the center content breathes. */
+.vignette::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 90% at 50% 45%,
+    transparent 40%,
+    hsl(var(--bg) / 0.75) 100%
+  );
+}
+
+/* =====================================================================
+   REVEAL ON SCROLL
+   Elements start hidden and are un-hidden by IntersectionObserver adding
+   [data-revealed]. No animation library needed.
+   ===================================================================== */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* =====================================================================
+   MARQUEE (stack strip)
+   ===================================================================== */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* =====================================================================
+   MISC
+   ===================================================================== */
+.blink {
+  animation: blink 1.15s step-end infinite;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Equalizer bars on the audio button. */
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.eq i {
+  display: block;
+  width: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  height: 30%;
+}
+.eq[data-playing="true"] i {
+  animation: eq 0.9s ease-in-out infinite;
+}
+.eq[data-playing="true"] i:nth-child(1) {
+  animation-delay: 0s;
+}
+.eq[data-playing="true"] i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.eq[data-playing="true"] i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.eq[data-playing="true"] i:nth-child(4) {
+  animation-delay: 0.54s;
+}
+@keyframes eq {
+  0%,
+  100% {
+    height: 25%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
+/* Background banner layer.
+   The wrapper owns the fade-in, the photo opacity, the scrim and an optional
+   blur; next/image fills it and handles format/quality optimization.
+   --bg-opacity and --bg-blur are set inline from siteConfig.backgroundImage.
+
+   Reveal is driven by a CSS animation rather than a JS `loaded` flag. The
+   image element is present in the server HTML, so it preloads with the page
+   and paints as soon as it decodes. The animation holds opacity at 0 briefly,
+   then eases in — if the file is missing the <img> still occupies the box but
+   paints nothing, so the result is the bare aurora, not a broken-image icon. */
+.bg-photo {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  opacity: 0;
+  filter: blur(var(--bg-blur, 0px));
+  animation: bg-in 1.4s ease 0.05s forwards;
+}
+
+@keyframes bg-in {
+  to {
+    opacity: var(--bg-opacity, 0.55);
+  }
+}
+
+/* Scrim: keeps text readable over any photo — dark at the bottom where the
+   content sits, lighter at the top under the nav. */
+.bg-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      180deg,
+      hsl(var(--bg) / 0.7) 0%,
+      hsl(var(--bg) / 0.8) 55%,
+      hsl(var(--bg) / 0.95) 100%
+    ),
+    radial-gradient(
+      120% 80% at 50% 40%,
+      transparent 30%,
+      hsl(var(--bg) / 0.6) 100%
+    );
+}
+
+/* The image itself never intercepts pointer events. */
+.bg-photo img {
+  pointer-events: none;
+  /* Slow push-in — reads as a slow zoom, not a jump. */
+  transform: scale(1.05);
+  animation: bg-zoom 16s ease-out forwards;
+}
+
+@keyframes bg-zoom {
+  to {
+    transform: scale(1);
+  }
+}
+
+/* If the banner errors or is absent, hide the empty img box entirely. */
+.bg-photo img:not([src]),
+.bg-photo img[src=""] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aurora span,
+  .aurora::after,
+  .marquee,
+  .eq i {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .bg-photo {
+    animation: none;
+    opacity: var(--bg-opacity, 0.55);
+  }
+  .bg-photo img {
+    animation: none;
+    transform: none;
+  }
+}
